@@ -18,13 +18,15 @@ Stealth addresses (ERC-5564) let each payment land on a fresh one-time address, 
 
 ## Flow
 
+**Before step 2**, agree on a unique job, chain, asset, payer, amount and one-time agent verification key. After derivation, the payer salts and commits to the terms and destination. Pin the commitment with the agent, witnesses and verifier before paying. This adds no pre-payment scan.
+
 1. **Derive**: the payer takes the agent's stealth meta-address and derives a one-time stealth address, together with the ephemeral public key and view tag used for scanning.
 2. **Pay**: the payer transfers the payout for job Y to that stealth address.
 3. **Announce**: the payer (or a relayer acting for it) emits an ERC-5564 announcement with the stealth address, the ephemeral public key and metadata.
-4. **Witness**: a commitment to the entitlement payment (binding the job, the amount and the stealth payment) is witnessed by Seer Proof. The exact commitment format, inputs and witnessing method are TBD from Seer docs.
+4. **Witness**: each witness checks the registered commitment against a finalized transfer and matching announcement. At least three of four witnesses sign the same statement binding the job, commitment and settlement. An announcement alone is insufficient.
 5. **Scan**: the agent scans announcements with its viewing key, detects the payment meant for it and derives the stealth private key to control the funds.
-6. **Selective disclosure**: the agent, or an auditor acting with the agent's consent, produces a disclosure of the statement "paid X for job Y" backed by the witnessed commitment, without revealing the stealth address or the agent's other payments and balance. The disclosure mechanism is TBD from Seer docs.
-7. **Verify**: the verifier checks the disclosure against the witnessed commitment and accepts or rejects the statement. The verification method is TBD from Seer docs.
+6. **Selective disclosure**: after a matching scan, the agent signs the witnessed statement for the verifier’s audience and fresh challenge. The agent or its delegate presents the signatures and opaque settlement digest.
+7. **Verify**: the verifier reconstructs the statement from independently pinned terms, commitment and witness keys. Check the quorum, agent signature and unused challenge before accepting “paid X for job Y”.
 
 ## What each side provides
 
@@ -39,7 +41,7 @@ Stealth addresses (ERC-5564) let each payment land on a fresh one-time address, 
 
 - Witnessing of the entitlement commitment through Seer Proof.
 - Selective disclosure and verification of statements about the witnessed commitment.
-- Seer Proof docs, interfaces and any devnet or test environment: TBD from Seer docs.
+- [Local reference profile and tests](seer/README.md), adapted from [Seer Proof witnessing](https://github.com/tradeseer/seer-proof/blob/5ad2b4e4dff0900e6512ee3c37ba887408ff66ec/docs/witnessing.md).
 
 ## Privacy properties
 
@@ -51,6 +53,8 @@ Intended properties, to be validated during the spec review and the devnet proof
 - The agent keeps control over what is disclosed and to whom.
 - Outside observers cannot trivially link separate payouts to the same agent from on-chain data alone.
 
+The local model trusts the witnesses with the payment mapping. The presentation omits the destination and transaction identifiers. Distinctive amounts or timing may still reveal a match on a public chain. The receipt covers one registered payout, with no claim about the completeness of a ledger.
+
 ## Non-goals
 
 - Hiding that a transaction happened or hiding transaction amounts on-chain beyond what the underlying stealth payment scheme provides.
@@ -59,19 +63,14 @@ Intended properties, to be validated during the spec review and the devnet proof
 - Changes to the ERC-5564 or ERC-8441 specifications.
 - Compliance or regulatory attestations.
 
-## Open questions
+## Open questions for the devnet
 
-1. What exactly does the commitment contain (job id, amount, asset, stealth address, announcement data), and who computes it?
-2. Who submits the commitment for witnessing: the payer, the agent or a relayer?
-3. How does Seer Proof bind a witnessed commitment to an actual on-chain stealth payment, so a commitment cannot be witnessed for a payment that never happened?
-4. What does a selective disclosure look like for a verifier, and what does the verifier need to check it? TBD from Seer docs.
-5. Is the viewing key or any derived secret shared with an auditor, and if so, how is that scoped?
-6. Should the design stay on classic ERC-5564 keys, or also cover ERC-8441 post-quantum receiving from the start?
-7. Which devnet should the proof of concept target?
-8. Which license and contribution process should the shared repo use once Seer collaborators join?
+1. How will the payer share the commitment opening privately and authenticate registration before settlement?
+2. Which devnet, test asset, announcer and finality policy should both adapters pin?
+3. Can the ERC-8441 scanner supply the matching log and destination for the [reference fixture](seer/receipt.test.mjs) without exporting any keys?
+4. Which license and contribution process should the shared repo use once Seer collaborators join?
 
 ## Next steps
 
-1. Seer shares the Seer Proof docs or API for witnessing a commitment, and the GitHub handles to add as collaborators.
-2. ephemeral and Seer review this spec together and resolve the open questions in GitHub issues.
-3. After the spec is agreed, build a devnet proof of concept of the full flow, from derivation and payment through witnessing, disclosure and verification.
+1. Review the reference profile together and match the scan-side test.
+2. Once agreed, connect the two sides on a devnet.

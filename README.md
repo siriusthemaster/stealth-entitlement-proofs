@@ -8,7 +8,7 @@ An agent payout lands on its own one-time stealth address, and Seer Proof witnes
 
 ## Status
 
-Spec draft. Nothing is implemented yet. The first milestone is a shared spec review, followed by a devnet proof of concept.
+Spec draft with a [local Seer reference model](seer/README.md) for steps 4, 6 and 7. The model uses synthetic chain and scan inputs. A joint devnet proof of concept follows spec review.
 
 ## Partners
 
