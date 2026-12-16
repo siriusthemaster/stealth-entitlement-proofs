@@ -1,0 +1,23 @@
+# stealth-entitlement-proofs
+
+Shared open-source R&D between ephemeral and Seer on private proofs of agent payouts.
+
+## Goal
+
+An agent payout lands on its own one-time stealth address, and Seer Proof witnesses a commitment that the entitlement was paid. The agent or an auditor can then selectively disclose "paid X for job Y" without revealing the stealth address or the rest of the agent's balance.
+
+## Status
+
+Spec draft. Nothing is implemented yet. The first milestone is a shared spec review, followed by a devnet proof of concept.
+
+## Partners
+
+ephemeral and Seer.
+
+## Spec
+
+See [SPEC.md](SPEC.md).
+
+## License
+
+MIT
