@@ -18,12 +18,12 @@ Stealth addresses (ERC-5564) let each payment land on a fresh one-time address, 
 
 ## Flow
 
-**Before step 2**, agree on a unique job, chain, asset, payer, amount and one-time agent verification key. After derivation, the payer salts and commits to the terms and destination. Pin the commitment with the agent, witnesses and verifier before paying. This adds no pre-payment scan.
+**Before step 2**, agree on a unique job, chain, asset, payer, amount and one-time agent verification key. After derivation, the payer salts and commits to the terms and destination. Use a single global witness roster across jobs. Pin the commitment with the agent, witnesses and verifier before paying. This adds no pre-payment scan.
 
 1. **Derive**: the payer takes the agent's stealth meta-address and derives a one-time stealth address, together with the ephemeral public key and view tag used for scanning.
 2. **Pay**: the payer transfers the payout for job Y to that stealth address.
 3. **Announce**: the payer (or a relayer acting for it) emits an ERC-5564 announcement with the stealth address, the ephemeral public key and metadata.
-4. **Witness**: each witness checks the registered commitment against a finalized transfer and matching announcement. At least three of four witnesses sign the same statement binding the job, commitment and settlement. An announcement alone is insufficient.
+4. **Witness**: each witness checks the registered commitment against a finalized transfer and matching announcement. The settlement digest binds the job terms, both log locators and a private salt. At least three of four witnesses sign the same statement binding the job, commitment and settlement. An announcement alone is insufficient.
 5. **Scan**: the agent scans announcements with its viewing key, detects the payment meant for it and derives the stealth private key to control the funds.
 6. **Selective disclosure**: after a matching scan, the agent signs the witnessed statement for the verifier’s audience and fresh challenge. The agent or its delegate presents the signatures and opaque settlement digest.
 7. **Verify**: the verifier reconstructs the statement from independently pinned terms, commitment and witness keys. Check the quorum, agent signature and unused challenge before accepting “paid X for job Y”.
@@ -52,6 +52,8 @@ Intended properties, to be validated during the spec review and the devnet proof
 - A verifier does not learn the rest of the agent's balance or its other payments.
 - The agent keeps control over what is disclosed and to whom.
 - Outside observers cannot trivially link separate payouts to the same agent from on-chain data alone.
+
+The auditor receives no viewing key, spending key, derived private key or commitment salt. The agent uses a separate per-job signing key for consent.
 
 The local model trusts the witnesses with the payment mapping. The presentation omits the destination and transaction identifiers. Distinctive amounts or timing may still reveal a match on a public chain. The receipt covers one registered payout, with no claim about the completeness of a ledger.
 

@@ -75,7 +75,7 @@ function inspect(policy, terms, commitment, { transfer, announcement, salt }, af
   const paid = locator(terms.chain, transfer)
   const announced = locator(terms.chain, announcement)
   check(paid !== announced, 'SAME_LOG')
-  const settlement = digest('settlement', { paid, announced, salt })
+  const settlement = digest('settlement', { terms: reg.terms, paid, announced, salt })
   return { body: { ...reg, settlement }, paid, announced }
 }
 
@@ -132,6 +132,8 @@ function consent(body, { audience, nonce }) {
 // The job key is independent of all stealth viewing and spending keys.
 export function disclose(key, policy, terms, commitment, evidence, matchedAddress, votes, request) {
   check(identity(key) === terms.agent, 'AGENT')
+  // Only witnesses know their registration heights. The agent relies on the quorum
+  // for ordering and checks positive block heights, the opening and the local match.
   const { body } = inspect(policy, terms, commitment, evidence, 0)
   check(matchedAddress === evidence.transfer.to, 'SCAN')
   quorum(policy, body, votes)

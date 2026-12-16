@@ -25,7 +25,8 @@ function fixture() {
     emitter: policy.announcer, txHash: '0x' + random(), blockNumber: 13 }
   const evidence = { transfer, announcement, salt }
   const reader = { head: () => 10, resolve: () => evidence }
-  const witnesses = keys.map(k => witness(k, policy, reader))
+  const freshWitnesses = () => keys.map(k => witness(k, policy, reader))
+  const witnesses = freshWitnesses()
   for (const w of witnesses) w.register(terms, commitment)
   const request = { audience: 'audit.local', nonce: random() }
   const verify = verifier(policy)
@@ -34,7 +35,7 @@ function fixture() {
     disclose(agent, policy, terms, commitment, evidence, match, witnesses.slice(0, n).map(vote), request)
   const audit = p => verify(terms, commitment, request, p)
   return { agent, policy, witnesses, terms, commitment, transfer, announcement, evidence,
-    vote, present, audit, verify, request, reader }
+    vote, present, audit, verify, request, reader, freshWitnesses }
 }
 
 test('disclosure verifies against the expected job without private fields', () => {
@@ -107,6 +108,24 @@ test('one transfer cannot pay another registered job, even with another announce
   f.vote(w)
   f.announcement.txHash = '0x' + random()
   assert.throws(() => w.observe(other.job, 'fixture'), /REUSED_LOG/)
+})
+
+test('different jobs produce distinct settlement digests even after journal loss', () => {
+  const f = fixture()
+  const original = f.present()
+  // Keep the roster, agent, destination, logs and salt fixed. Only the job changes.
+  const terms = { ...f.terms, job: random() }
+  const commitment = commit(terms, f.announcement, f.evidence.salt)
+  const votes = f.freshWitnesses().slice(0, 3).map(w => {
+    w.register(terms, commitment)
+    return w.observe(terms.job, 'fixture')
+  })
+  const request = { ...f.request, nonce: random() }
+  const other = disclose(f.agent, f.policy, terms, commitment, f.evidence,
+    f.transfer.to, votes, request)
+  assert.equal(f.audit(original), 'PAID')
+  assert.equal(f.verify(terms, commitment, request, other), 'PAID')
+  assert.notEqual(other.settlement, original.settlement)
 })
 
 test('an identical retry succeeds, a second settlement conflicts', () => {
