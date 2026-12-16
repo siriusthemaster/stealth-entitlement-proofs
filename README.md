@@ -21,3 +21,14 @@ See [SPEC.md](SPEC.md).
 ## License
 
 MIT
+
+## Tests
+
+From a clean clone, with Node.js 22.14 or later:
+
+```
+npm ci
+npm test
+```
+
+This runs the Seer reference model tests in `seer/` and the ephemeral scan side tests in `ephemeral/`. The scan side tests use real ERC-8441 scheme 3 derivation and scanning, and map the SDK output to the normalized destination fields: lowercase addresses, and `ephemeralPubKey` as `ephemeralPublicKey`.
