@@ -1,0 +1,8 @@
+{
+  "name": "seer-devnet-witness",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.14" },
+  "scripts": { "test": "node --test witness.test.mjs" },
+  "dependencies": { "ethers": "6.17.0" }
+}
